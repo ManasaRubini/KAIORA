@@ -10,10 +10,17 @@ from flask_cors import CORS
 from flask_socketio import SocketIO
 from werkzeug.exceptions import HTTPException
 
+from app.api.evaluation import evaluation_bp
 from app.api.health import health_bp
+from app.api.language import language_bp
+from app.api.reverse import reverse_bp
 from app.api.sessions import sessions_bp
 from app.models.db import get_connection
 from app.models.session_repository import SessionRepository
+from app.services.asr import FasterWhisperService
+from app.services.isl_videos import ISLVideoCatalog
+from app.services.translation import TranslationService
+from app.services.tts import PiperTTSService
 from app.sockets.messaging import register_socket_handlers
 from app.utils.config import load_config
 from app.utils.rate_limiter import InMemoryRateLimiter
@@ -98,6 +105,10 @@ def _register_error_handlers(app: Flask) -> None:
 def create_app(
     config_override: dict[str, Any] | None = None,
     session_repository: Any | None = None,
+    translation_service: TranslationService | None = None,
+    tts_service: PiperTTSService | None = None,
+    asr_service: FasterWhisperService | None = None,
+    isl_video_catalog: ISLVideoCatalog | None = None,
 ) -> Flask:
     """Create and configure the Flask app and authenticated Socket.IO server."""
     config = load_config(override=config_override)
@@ -109,6 +120,10 @@ def create_app(
         session_repository = SessionRepository(lambda: get_connection(app.config))
     app.extensions["session_repo"] = session_repository
     app.extensions["rate_limiter"] = InMemoryRateLimiter()
+    app.extensions["translation_service"] = translation_service or TranslationService()
+    app.extensions["tts_service"] = tts_service or PiperTTSService()
+    app.extensions["asr_service"] = asr_service or FasterWhisperService()
+    app.extensions["isl_video_catalog"] = isl_video_catalog or ISLVideoCatalog()
 
     # Restrict CORS strictly to configured explicit origins
     CORS(
@@ -125,6 +140,9 @@ def create_app(
 
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(sessions_bp, url_prefix="/api/sessions")
+    app.register_blueprint(language_bp, url_prefix="/api/language")
+    app.register_blueprint(reverse_bp, url_prefix="/api/reverse")
+    app.register_blueprint(evaluation_bp, url_prefix="/api/evaluation")
 
     socketio.init_app(
         app,

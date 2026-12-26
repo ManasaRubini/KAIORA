@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "policy": "Only entries with validation_status='approved' AND an existing file under isl_assets/videos/validated/ may be served to users. Never fabricate clips for unsupported expressions.",
+  "assets": [
+    {
+      "gloss_key": "HELLO",
+      "language": "en",
+      "display_text": "Hello",
+      "video_filename": "hello_isl_validated.mp4",
+      "validation_status": "pending",
+      "reviewer_note": "Awaiting ISL-fluent reviewer approval and validated clip placement."
+    },
+    {
+      "gloss_key": "HELLO",
+      "language": "ta",
+      "display_text": "வணக்கம்",
+      "video_filename": "hello_isl_validated.mp4",
+      "validation_status": "pending",
+      "reviewer_note": "Awaiting ISL-fluent reviewer approval and validated clip placement."
+    },
+    {
+      "gloss_key": "THANK_YOU",
+      "language": "en",
+      "display_text": "Thank you",
+      "video_filename": "thank_you_isl_validated.mp4",
+      "validation_status": "pending",
+      "reviewer_note": "Awaiting ISL-fluent reviewer approval and validated clip placement."
+    },
+    {
+      "gloss_key": "THANK_YOU",
+      "language": "ta",
+      "display_text": "நன்றி",
+      "video_filename": "thank_you_isl_validated.mp4",
+      "validation_status": "pending",
+      "reviewer_note": "Awaiting ISL-fluent reviewer approval and validated clip placement."
+    }
+  ]
+}

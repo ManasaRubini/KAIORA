@@ -160,11 +160,14 @@ class LandmarkExtractor:
             if len(face_lms) > max(FACE_INDICES):
                 face_raw = _landmarks_to_array(face_lms, FACE_INDICES)
 
+        h, w = frame_bgr.shape[:2]
+        aspect_ratio = float(w) / float(max(h, 1))
         features = normalize_frame_landmarks(
             left_hand=left_hand_raw,
             right_hand=right_hand_raw,
             pose=pose_raw,
             face=face_raw,
+            aspect_ratio=aspect_ratio,
         )
         return FrameExtractionResult(
             features=features,

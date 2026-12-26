@@ -67,5 +67,5 @@ def get_schema_metadata() -> dict[str, object]:
         "pose_indices": list(POSE_INDICES),
         "face_indices": list(FACE_INDICES),
         "presence_flags": ["left_hand", "right_hand", "pose", "face"],
-        "normalization": "shoulder_midpoint_origin_and_shoulder_width_scale",
+        "normalization": "isotropic_aspect_shoulder_midpoint_and_width",
     }

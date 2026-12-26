@@ -74,3 +74,53 @@ export async function closeSession(rawBaseUrl, token) {
   });
   return parseJsonResponse(response);
 }
+
+export async function translateText(
+  rawBaseUrl,
+  text,
+  sourceLanguage,
+  targetLanguage
+) {
+  const baseUrl = normalizeServerUrl(rawBaseUrl);
+  const response = await fetch(`${baseUrl}/api/language/translate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      text,
+      source_language: sourceLanguage,
+      target_language: targetLanguage,
+    }),
+  });
+  return parseJsonResponse(response);
+}
+
+export async function lookupIslVideo(rawBaseUrl, text, language) {
+  const baseUrl = normalizeServerUrl(rawBaseUrl);
+  const response = await fetch(`${baseUrl}/api/reverse/isl-videos/lookup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ text, language }),
+  });
+  return parseJsonResponse(response);
+}
+
+export async function requestTtsWav(rawBaseUrl, text, language) {
+  const baseUrl = normalizeServerUrl(rawBaseUrl);
+  const response = await fetch(`${baseUrl}/api/language/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, language }),
+  });
+  if (!response.ok) {
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    throw new Error(
+      payload?.message || payload?.error || `TTS unavailable (${response.status}).`
+    );
+  }
+  return response.blob();
+}

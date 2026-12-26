@@ -66,3 +66,23 @@ def test_degenerate_shoulder_width_does_not_produce_nan():
     vec = normalize_frame_landmarks(pose=pose, face=face)
     assert np.all(np.isfinite(vec))
     assert tuple(vec[PRESENCE_SLICE]) == (0.0, 0.0, 1.0, 1.0)
+
+
+def test_aspect_ratio_invariance_16_9_vs_4_3():
+    # Physical geometry: shoulder width = 2 units, nose 1 unit above midpoint.
+    # Unused pose slots sit at the physical shoulder midpoint (0.5, 0.5, 0.0).
+    ar_16_9 = 16.0 / 9.0
+    pose_16_9 = np.full((NUM_POSE_LANDMARKS, 3), [0.5, 0.5, 0.0], dtype=np.float32)
+    pose_16_9[POSE_LEFT_SHOULDER_SLOT] = [0.4, 0.5, 0.0]
+    pose_16_9[POSE_RIGHT_SHOULDER_SLOT] = [0.6, 0.5, 0.0]
+    pose_16_9[0] = [0.5, 0.5 - 0.1 * ar_16_9, 0.0]
+
+    ar_4_3 = 4.0 / 3.0
+    pose_4_3 = np.full((NUM_POSE_LANDMARKS, 3), [0.5, 0.5, 0.0], dtype=np.float32)
+    pose_4_3[POSE_LEFT_SHOULDER_SLOT] = [0.4, 0.5, 0.0]
+    pose_4_3[POSE_RIGHT_SHOULDER_SLOT] = [0.6, 0.5, 0.0]
+    pose_4_3[0] = [0.5, 0.5 - 0.1 * ar_4_3, 0.0]
+
+    vec_16_9 = normalize_frame_landmarks(pose=pose_16_9, aspect_ratio=ar_16_9)
+    vec_4_3 = normalize_frame_landmarks(pose=pose_4_3, aspect_ratio=ar_4_3)
+    assert np.allclose(vec_16_9, vec_4_3, atol=1e-5)

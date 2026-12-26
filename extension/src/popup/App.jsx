@@ -360,6 +360,8 @@ export function App() {
         <MessagePanel
           messages={messages}
           currentParticipantId={session.participant.id}
+          preferredLanguage={preferredLanguage}
+          serverUrl={serverUrl}
           disabled={connectionState !== "connected" || !kaioraEnabled}
           onSendMessage={handleSendMessage}
         />
