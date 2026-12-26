@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { PrivacyBanner } from "../components/PrivacyBanner";
+import { PrivacyControlCenter } from "../components/PrivacyControlCenter";
+import { AccessibilityControls } from "../components/AccessibilityControls";
 import { SessionPanel } from "../components/SessionPanel";
 import { MessagePanel } from "../components/MessagePanel";
 import {
@@ -22,6 +23,8 @@ import {
 export function App() {
   const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER_URL);
   const [preferredLanguage, setPreferredLanguage] = useState("en");
+  const [fontSize, setFontSize] = useState("medium");
+  const [highContrast, setHighContrast] = useState(false);
   const [healthStatus, setHealthStatus] = useState("checking");
   const [session, setSession] = useState(null);
   const [connectionState, setConnectionState] = useState("disconnected");
@@ -123,11 +126,17 @@ export function App() {
     Promise.all([
       getSavedPreference("serverUrl", DEFAULT_SERVER_URL),
       getSavedPreference("preferredLanguage", "en"),
+      getSavedPreference("fontSize", "medium"),
+      getSavedPreference("highContrast", "false"),
       getActiveSession(),
-    ]).then(async ([savedUrl, savedLang, savedSession]) => {
+    ]).then(async ([savedUrl, savedLang, savedFont, savedContrast, savedSession]) => {
       if (!mounted) return;
       setServerUrl(savedUrl);
       setPreferredLanguage(savedLang);
+      if (["small", "medium", "large"].includes(savedFont)) {
+        setFontSize(savedFont);
+      }
+      setHighContrast(savedContrast === true || savedContrast === "true");
 
       if (savedSession?.token) {
         try {
@@ -260,6 +269,20 @@ export function App() {
     return true;
   };
 
+  const handleFontSizeChange = (nextSize) => {
+    setFontSize(nextSize);
+    setSavedPreference("fontSize", nextSize);
+  };
+
+  const handleToggleHighContrast = (nextHigh) => {
+    setHighContrast(nextHigh);
+    setSavedPreference("highContrast", String(nextHigh));
+  };
+
+  const handleClearMessages = () => {
+    setMessages([]);
+  };
+
   const handlePopOut = () => {
     if (typeof chrome !== "undefined" && chrome.tabs?.create) {
       chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
@@ -269,7 +292,11 @@ export function App() {
   };
 
   return (
-    <main className="app-shell">
+    <main
+      className="app-shell"
+      data-font-size={fontSize}
+      data-contrast={highContrast ? "high" : "standard"}
+    >
       <header className="app-header">
         <div className="brand-group">
           <div className="brand-mark" aria-hidden="true">
@@ -290,10 +317,22 @@ export function App() {
         </button>
       </header>
 
-      <PrivacyBanner
+      <AccessibilityControls
+        fontSize={fontSize}
+        onFontSizeChange={handleFontSizeChange}
+        highContrast={highContrast}
+        onToggleHighContrast={handleToggleHighContrast}
+      />
+
+      <PrivacyControlCenter
+        hasSession={Boolean(session)}
+        connectionState={connectionState}
         kaioraEnabled={kaioraEnabled}
         onToggleEnabled={handleToggleEnabled}
-        hasSession={Boolean(session)}
+        onClearMessages={handleClearMessages}
+        onEndSession={handleEndSession}
+        messageCount={messages.length}
+        busy={busy}
       />
 
       {error && (

@@ -428,6 +428,187 @@ select:focus {
 
 .bubble-text {
   word-break: break-word;
+  font-size: var(--msg-font-size, 13px);
+}
+
+.app-shell[data-font-size="small"] {
+  --msg-font-size: 12px;
+}
+
+.app-shell[data-font-size="medium"] {
+  --msg-font-size: 14px;
+}
+
+.app-shell[data-font-size="large"] {
+  --msg-font-size: 17px;
+}
+
+.a11y-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  flex-wrap: wrap;
+}
+
+.a11y-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.a11y-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.a11y-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.a11y-btn-active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.privacy-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.privacy-toggle {
+  font-size: 11px;
+}
+
+.privacy-panel {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #cce3df;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.privacy-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  font-size: 11px;
+}
+
+.privacy-grid dt {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.privacy-grid dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.privacy-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-small {
+  font-size: 11px;
+  padding: 5px 9px;
+}
+
+.privacy-feedback {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ok-text);
+}
+
+.status-tag {
+  background: #e6f4f1;
+  color: #0b5d56;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Strong visible keyboard focus indicators for accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #0b5d56;
+  outline-offset: 2px;
+}
+
+/* High-contrast display mode */
+.app-shell[data-contrast="high"] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --border: #ffffff;
+  --text: #ffffff;
+  --muted: #e5e5e5;
+  --primary: #00e5c0;
+  --primary-hover: #66f5de;
+  --danger: #ff6b6b;
+  --danger-bg: #2b0b0b;
+  --ok-bg: #062b1c;
+  --ok-text: #7effb2;
+  --warn-bg: #332200;
+  --warn-text: #ffd666;
+  background: #000000;
+  color: #ffffff;
+}
+
+.app-shell[data-contrast="high"] .privacy-banner,
+.app-shell[data-contrast="high"] .message-list,
+.app-shell[data-contrast="high"] .bubble-peer,
+.app-shell[data-contrast="high"] .bubble-mine,
+.app-shell[data-contrast="high"] input,
+.app-shell[data-contrast="high"] select,
+.app-shell[data-contrast="high"] .a11y-btn,
+.app-shell[data-contrast="high"] .popout-btn {
+  background: #000000;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.app-shell[data-contrast="high"] .btn-primary,
+.app-shell[data-contrast="high"] .toggle-on,
+.app-shell[data-contrast="high"] .a11y-btn-active {
+  background: #00e5c0;
+  color: #000000;
+  border-color: #00e5c0;
+}
+
+.app-shell[data-contrast="high"] .lang-tag,
+.app-shell[data-contrast="high"] .status-tag,
+.app-shell[data-contrast="high"] .pill-off {
+  background: #1f1f1f;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+}
+
+.app-shell[data-contrast="high"] button:focus-visible,
+.app-shell[data-contrast="high"] input:focus-visible,
+.app-shell[data-contrast="high"] select:focus-visible {
+  outline: 3px solid #ffd666;
+  outline-offset: 2px;
 }
 
 .composer {

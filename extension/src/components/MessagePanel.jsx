@@ -74,6 +74,11 @@ export function MessagePanel({
                   <span className="lang-tag">
                     {String(msg.source_language || "en").toUpperCase()}
                   </span>
+                  <span className="status-tag">
+                    {msg.confirmation_status === "provisional"
+                      ? "Provisional"
+                      : "Confirmed"}
+                  </span>
                   <span>{formatTime(msg.timestamp)}</span>
                   {isMine && msg.delivery_status && (
                     <span>

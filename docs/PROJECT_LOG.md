@@ -4,10 +4,9 @@ This file tracks completed components, pending tasks, architectural decisions, a
 
 ## Status Summary
 
-- **Current Phase:** Phase 1 — Project Foundation (Core verified live; Addendum hardening tasks pending)
-- **Current Gate:** Phase 1 — Task 1.7 implemented & unit-tested (31/31 passed, awaiting user live validation)
-- **Next Approved Task (awaiting confirmation):** Phase 1 — Task 1.8 (Privacy Control Center & Accessibility-First UI)
-- **Phase 2 Gate:** Blocked until all Phase 1 Addendum tasks are tested and validated.
+- **Current Phase:** Phase 1 — Project Foundation (**COMPLETE — Final Sign-Off Logged**)
+- **Next Phase:** Phase 2 — ISL Dataset & Landmark Extraction
+- **Next Task (awaiting confirmation):** Task 2.1 — ISL dataset research, provenance, licensing & signer-metadata audit
 
 ---
 
@@ -38,12 +37,15 @@ This file tracks completed components, pending tasks, architectural decisions, a
   - Both showed `Peer: Connected`; English (`helloo`, `EN`) and Tamil (`வணக்கம்`, `TA`) delivered bidirectionally in real time with `Cam: Off`, `Mic: Off`, and `No Transcript Storage`.
   - **Phase 1 Deliverable Achieved:** Working Manifest V3 browser extension with authenticated two-way text messaging backed by Flask-SocketIO and minimal MySQL metadata.
 
-- **Phase 1 — Task 1.7 (Addendum):**
-  - Added thread-safe in-memory sliding-window rate limiter (`backend/app/utils/rate_limiter.py`) applied to `POST /api/sessions` (10/min) and `POST /api/sessions/join` (15/min) with `429` + `Retry-After`.
-  - Tightened pairing-code validation to strict regex `^KAI-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{4}$` in `session_repository.py`.
-  - Added bounded per-session `client_message_id` deduplication (`MAX_RECENT_MESSAGE_IDS=256`, cleared on session disconnect) and structured event metadata (`target_language`, `confirmation_status`, `delivery_status`) in `backend/app/sockets/messaging.py`.
-  - Updated `extension/src/services/socket.js` (generates `client_message_id`) and `extension/src/components/MessagePanel.jsx` (displays `• Delivered` / `• Sent`).
-  - Added 11 new tests (`backend/tests/test_security_and_events.py`); suite now passes **31/31 tests** (`1.25s`). Extension rebuilt cleanly (`738ms`).
+- **Phase 1 — Task 1.7 (Verified Live):**
+  - Added thread-safe in-memory sliding-window rate limiter (`backend/app/utils/rate_limiter.py`), strict `KAI-XXXX` regex validation, bounded `client_message_id` deduplication, structured message metadata (`target_language`, `confirmation_status`, `delivery_status`), and 11 new tests (`31/31 passed`).
+  - User confirmed Task 1.7 live check; Phase 1 pushed cleanly to GitHub (`ManasaRubini/KAIORA`, commit `bae4c76`, `.env` verified excluded).
+- **Phase 1 — Task 1.8 & Task 1.9 (Signed Off):**
+  - Created `PrivacyControlCenter.jsx` (accurate live camera/mic/AI/session/storage/permissions panel, `Kaiora: ON/PAUSED`, `Clear Temporary Data`, `End Session`) and `AccessibilityControls.jsx` (`A-`/`A`/`A+` text scaling, High Contrast toggle).
+  - Updated `MessagePanel.jsx` (`Confirmed`/`Provisional` text badge, font scaling), `App.jsx` (saved UI preferences + semantic controls), and `styles.css` (strong `:focus-visible` outlines, high-contrast theme).
+  - Final automated verification: `python -m pytest -q` passed **31/31 tests** (`1.29s`); `npm run build` passed (`568ms`, `64 modules`).
+  - Honest deferred checks tracked for Phase 6: formal WCAG / screen-reader audit, real TLS (`HTTPS`/`WSS`) deployment testing, and shared-store rate limiting for multi-worker deployments.
+  - **Phase 1 Deliverable Complete:** Privacy-preserving, accessible MV3 browser extension + persistent tab + Flask-SocketIO authenticated two-way communication + minimal MySQL 8.0 metadata store.
 
 ---
 
@@ -58,8 +60,8 @@ This file tracks completed components, pending tasks, architectural decisions, a
 - [x] **Task 1.6:** End-to-end two-session testing across two browser profiles/tabs and Phase 1 validation sign-off.
 
 - [x] **Task 1.7 (Addendum):** Session security hardening — in-memory rate limiting on `/api/sessions` & `/api/sessions/join`, pairing code regex validation, duplicate-message protection (`client_message_id`), structured communication event metadata (`target_language`, `delivery_status`, confirmation status), and minimal security logging.
-- [ ] **Task 1.8 (Addendum):** Privacy Control Center & Accessibility-First UI — adjustable font size, high-contrast mode, `:focus-visible` outlines, screen-reader labels, accurate sensor/AI state panel, `Clear Temporary Data` control, provisional vs confirmed badges, and keyboard navigation check.
-- [ ] **Task 1.9 (Addendum):** Final Phase 1 sign-off test (extension `chrome://extensions` error check, `End Session`, `Kaiora: OFF`, rate limit test, accessibility keyboard test, cross-session isolation test).
+- [x] **Task 1.8 (Addendum):** Privacy Control Center & Accessibility-First UI — adjustable font size, high-contrast mode, `:focus-visible` outlines, screen-reader labels, accurate sensor/AI state panel, `Clear Temporary Data` control, provisional vs confirmed badges, and keyboard navigation check.
+- [x] **Task 1.9 (Addendum):** Final Phase 1 sign-off test (extension `chrome://extensions` error check, `End Session`, `Kaiora: OFF`, rate limit test, accessibility keyboard test, cross-session isolation test).
 
 ### Later Phases (Updated per Addendum — Not Started)
 - [ ] **Phase 2:** ISL dataset research/licensing audit, dataset provenance & signer metadata, quality validation, OpenCV + MediaPipe landmark extraction & visualization, consent-aware dataset management.
@@ -86,6 +88,7 @@ This file tracks completed components, pending tasks, architectural decisions, a
 | ADR-010 | 2026-12-26 | Store active session pairing token in `chrome.storage.session` (in-memory only) and add `↗ Open tab` action. | Prevents MV3 toolbar popup blur/minimize from dropping an active session while still avoiding disk persistence and never storing transcripts. |
 | ADR-011 | 2026-12-26 | Adopt **Dedicated Extension Tab (`↗ Open tab`) + Popup Entry** over Chrome Side Panel for Phase 1. | Needs zero extra MV3 permissions (`sidePanel` not required), works consistently across browsers and wide monitors beside a call, and avoids popup-blur disconnects. Re-evaluate Side Panel in Phase 6 if tighter single-window ergonomics beside a video call are needed. |
 | ADR-012 | 2026-12-26 | Use stdlib in-memory sliding-window rate limiter and bounded `OrderedDict` dedup cache (`256` IDs/session). | Zero extra dependencies and zero DB transcript storage for single-process prototype; multi-worker production must swap to a shared store (noted as limitation). |
+| ADR-013 | 2026-12-26 | Implement accessible Privacy Control Center (`PrivacyControlCenter.jsx`) and display controls (`AccessibilityControls.jsx`) with CSS custom properties & `data-contrast="high"`. | Zero dependencies; ensures UI accurately reflects real sensor/AI state (`AI Processing: Inactive` in Phase 1) and supports keyboard navigation + high-contrast readability. |
 
 ---
 
