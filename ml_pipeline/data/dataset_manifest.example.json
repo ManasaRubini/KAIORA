@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "storage_policy": "landmarks_only_no_raw_video_in_git",
+  "description": "Template manifest for tracking dataset provenance, licensing, signer metadata, consent, and leak-free signer-independent splits.",
+  "datasets": [
+    {
+      "dataset_id": "include_50_sample",
+      "name": "INCLUDE-50",
+      "source": "Zenodo record 4010759 (AI4Bharat / IIT Madras)",
+      "license": "CC BY 4.0 (verify bundled LICENSE on download)",
+      "usage_scope": "academic_research",
+      "type": "isolated_word",
+      "regional_origin": "Chennai, Tamil Nadu, India",
+      "signer_ids_verified": false,
+      "notes": "Select an initial 10-20 sign vocabulary; reserve unselected classes as unknown/OOD evaluation pool."
+    },
+    {
+      "dataset_id": "isl_csltr_sample",
+      "name": "ISL-CSLTR",
+      "source": "Mendeley Data (Elakkiya & Natarajan, 2021)",
+      "license": "CC BY 4.0 (verify bundled LICENSE on download)",
+      "usage_scope": "academic_research",
+      "type": "continuous_sentence",
+      "regional_origin": "Andhra Pradesh & Tamil Nadu, India",
+      "signer_ids_verified": false,
+      "notes": "Used for Phase 3 continuous sequence & boundary detection evaluation. Verify actual signer count on download."
+    }
+  ],
+  "samples": [
+    {
+      "sample_id": "EXAMPLE_ONLY_001",
+      "dataset_id": "local_webcam_consented",
+      "signer_id": "signer_01",
+      "signer_consent_verified": false,
+      "split": "unassigned",
+      "gloss_label": "HELLO",
+      "reviewer_validated": false,
+      "landmark_file": "ml_pipeline/data/landmarks/EXAMPLE_ONLY_001.npy",
+      "raw_video_retained": false,
+      "capture_conditions": {
+        "lighting": "indoor_daylight",
+        "camera_fps": 30,
+        "resolution": "640x480"
+      },
+      "linguistic_notes": "Placeholder entry only — replace with verified recordings in Task 2.4."
+    }
+  ]
+}

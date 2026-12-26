@@ -1,0 +1,94 @@
+{
+  "schema_version": "kaiora-lm-v1",
+  "feature_schema": {
+    "schema_version": "kaiora-lm-v1",
+    "feature_dim": 217,
+    "left_hand_landmarks": 21,
+    "right_hand_landmarks": 21,
+    "pose_indices": [
+      0,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      23,
+      24
+    ],
+    "face_indices": [
+      70,
+      105,
+      107,
+      336,
+      334,
+      300,
+      33,
+      159,
+      133,
+      362,
+      386,
+      263,
+      1,
+      61,
+      291,
+      0,
+      17,
+      13,
+      14,
+      152
+    ],
+    "presence_flags": [
+      "left_hand",
+      "right_hand",
+      "pose",
+      "face"
+    ],
+    "normalization": "shoulder_midpoint_origin_and_shoulder_width_scale"
+  },
+  "storage_policy": "landmarks_only_no_raw_video",
+  "datasets": [
+    {
+      "dataset_id": "local_webcam_consented",
+      "name": "Local Consented Webcam Landmarks",
+      "license": "internal_academic_research_consented",
+      "type": "continuous_or_isolated_landmark_sequence"
+    }
+  ],
+  "samples": [
+    {
+      "sample_id": "HELLO_signer_01_326032b3",
+      "dataset_id": "local_webcam_consented",
+      "signer_id": "signer_01",
+      "signer_consent_verified": true,
+      "split": "unassigned",
+      "gloss_label": "HELLO",
+      "reviewer_validated": false,
+      "schema_version": "kaiora-lm-v1",
+      "feature_dim": 217,
+      "num_frames": 80,
+      "duration_seconds": 6.039,
+      "effective_fps": 13.25,
+      "landmark_file": "data/landmarks/HELLO_signer_01_326032b3.npy",
+      "raw_video_retained": false,
+      "recorded_at_utc": "2026-12-26T05:39:40.847732+00:00"
+    },
+    {
+      "sample_id": "HELLO_signer_01_8a8a6443",
+      "dataset_id": "local_webcam_consented",
+      "signer_id": "signer_01",
+      "signer_consent_verified": true,
+      "split": "unassigned",
+      "gloss_label": "HELLO",
+      "reviewer_validated": false,
+      "schema_version": "kaiora-lm-v1",
+      "feature_dim": 217,
+      "num_frames": 80,
+      "duration_seconds": 5.83,
+      "effective_fps": 13.72,
+      "landmark_file": "data/landmarks/HELLO_signer_01_8a8a6443.npy",
+      "raw_video_retained": false,
+      "recorded_at_utc": "2026-12-26T05:44:22.915460+00:00"
+    }
+  ]
+}

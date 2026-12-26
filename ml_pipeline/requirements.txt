@@ -1,0 +1,6 @@
+# Phase 2 — Isolated ML Pipeline Dependencies (all open-source Apache 2.0 / BSD)
+# Installed inside C:\Projects\Kaiora\ml_pipeline\.venv to avoid global protobuf/TensorFlow conflicts.
+mediapipe>=0.10.30,<0.11.0
+opencv-python>=4.10,<5.0
+numpy>=2.0,<3.0
+matplotlib>=3.9,<4.0

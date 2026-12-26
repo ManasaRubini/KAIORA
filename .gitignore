@@ -33,6 +33,7 @@ ml_pipeline/models/gru/*
 !ml_pipeline/models/gru/.gitkeep
 ml_pipeline/models/transformer/*
 !ml_pipeline/models/transformer/.gitkeep
+ml_pipeline/models/mediapipe/*.task
 isl_assets/videos/validated/*.mp4
 isl_assets/videos/validated/*.webm
 
