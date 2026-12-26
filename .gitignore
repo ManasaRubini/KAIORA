@@ -1,0 +1,43 @@
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Extension build
+node_modules/
+extension/dist/
+extension/build/
+*.log
+npm-debug.log*
+
+# ML data, checkpoints & local media (never commit raw video/audio)
+ml_pipeline/data/raw/*
+!ml_pipeline/data/raw/.gitkeep
+ml_pipeline/data/processed/*
+!ml_pipeline/data/processed/.gitkeep
+ml_pipeline/data/landmarks/*
+!ml_pipeline/data/landmarks/.gitkeep
+ml_pipeline/models/lstm/*
+!ml_pipeline/models/lstm/.gitkeep
+ml_pipeline/models/gru/*
+!ml_pipeline/models/gru/.gitkeep
+ml_pipeline/models/transformer/*
+!ml_pipeline/models/transformer/.gitkeep
+isl_assets/videos/validated/*.mp4
+isl_assets/videos/validated/*.webm
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

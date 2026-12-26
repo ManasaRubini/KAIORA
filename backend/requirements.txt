@@ -1,0 +1,9 @@
+# Phase 1 — Minimal Flask backend dependencies (all open-source BSD/MIT)
+Flask>=3.1,<4.0
+Flask-Cors>=5.0,<7.0
+Flask-SocketIO>=5.4,<6.0
+python-dotenv>=1.0,<2.0
+PyMySQL>=1.1,<2.0
+
+# Automated testing
+pytest>=8.0,<9.0
