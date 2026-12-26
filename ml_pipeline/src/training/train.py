@@ -336,7 +336,7 @@ def train_and_evaluate(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train Kaiora LSTM/GRU ISL classifier.")
     parser.add_argument("--manifest", default=str(ML_ROOT / "data" / "dataset_manifest.json"))
-    parser.add_argument("--arch", choices=["lstm", "gru"], default="lstm")
+    parser.add_argument("--arch", choices=["lstm", "gru", "transformer"], default="lstm")
     parser.add_argument("--version", default="0.1.0")
     parser.add_argument("--window-size", type=int, default=30)
     parser.add_argument("--stride", type=int, default=10)

@@ -152,6 +152,83 @@ class LandmarkGRUClassifier(_BaseLandmarkRNN):
         )
 
 
+class LandmarkTransformerClassifier(nn.Module):
+    """Lightweight Transformer encoder alternative over landmark sequences (B, T, 217)."""
+
+    def __init__(
+        self,
+        input_dim: int = FEATURE_DIM,
+        num_classes: int = 2,
+        hidden_dim: int = 96,
+        num_layers: int = 2,
+        dropout: float = 0.3,
+        num_heads: int = 4,
+        max_len: int = 128,
+    ) -> None:
+        super().__init__()
+        if input_dim < 1:
+            raise ValueError(f"input_dim must be >= 1, got {input_dim}")
+        if num_classes < 2:
+            raise ValueError(f"num_classes must be >= 2, got {num_classes}")
+        # Ensure hidden_dim is cleanly divisible by num_heads
+        if hidden_dim % num_heads != 0:
+            hidden_dim = ((hidden_dim + num_heads - 1) // num_heads) * num_heads
+
+        self.input_dim = input_dim
+        self.num_classes = num_classes
+        self.hidden_dim = hidden_dim
+        self.num_layers = num_layers
+
+        self.input_proj = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.LayerNorm(hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+        )
+        self.pos_embedding = nn.Parameter(torch.randn(1, max_len, hidden_dim) * 0.02)
+
+        enc_layer = nn.TransformerEncoderLayer(
+            d_model=hidden_dim,
+            nhead=num_heads,
+            dim_feedforward=hidden_dim * 2,
+            dropout=dropout,
+            activation="gelu",
+            batch_first=True,
+            norm_first=True,
+        )
+        self.encoder = nn.TransformerEncoder(
+            enc_layer, num_layers=num_layers, enable_nested_tensor=False
+        )
+        self.classifier = nn.Sequential(
+            nn.LayerNorm(hidden_dim * 2),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim * 2, hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, num_classes),
+        )
+
+    def forward(
+        self,
+        x: torch.Tensor,
+        valid_mask: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        if x.ndim != 3 or x.shape[-1] != self.input_dim:
+            raise ValueError(
+                f"Expected input tensor shape (B, T, {self.input_dim}), got {tuple(x.shape)}"
+            )
+        seq_len = x.shape[1]
+        if seq_len > self.pos_embedding.shape[1]:
+            raise ValueError(
+                f"Sequence length {seq_len} exceeds max_len={self.pos_embedding.shape[1]}."
+            )
+        h = self.input_proj(x) + self.pos_embedding[:, :seq_len, :]
+        key_padding_mask = ~valid_mask.bool() if valid_mask is not None else None
+        encoded = self.encoder(h, src_key_padding_mask=key_padding_mask)
+        pooled = _masked_pool(encoded, valid_mask)
+        return self.classifier(pooled)
+
+
 def build_model(
     architecture: str,
     input_dim: int,
@@ -181,4 +258,14 @@ def build_model(
             dropout=dropout,
             bidirectional=bidirectional,
         )
-    raise ValueError(f"Unsupported architecture {architecture!r}. Supported: 'lstm', 'gru'.")
+    if arch == "transformer":
+        return LandmarkTransformerClassifier(
+            input_dim=input_dim,
+            num_classes=num_classes,
+            hidden_dim=hidden_dim,
+            num_layers=num_layers,
+            dropout=dropout,
+        )
+    raise ValueError(
+        f"Unsupported architecture {architecture!r}. Supported: 'lstm', 'gru', 'transformer'."
+    )

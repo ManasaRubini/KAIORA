@@ -50,6 +50,21 @@
 | `lstm/v0.4.0` | Too tight (`h=64`) | Yes | `85.26%` | `75.71%` | `77.36%` | `7.90%` | `0.7090` | `0.8266 / 0.5459` | `0.2807` | `1.91 ms` |
 | **`lstm/v0.5.0`** | **Yes (`h=96`, sweet spot)** | **Yes** | **`99.36%`** | **`97.14%`** | **`94.34%`** | **`5.02%`** | **`0.9251`** | **`0.9296 / 0.6038`** | **`0.3258`** | **`1.32 ms`** |
 
+### Extended Post-Prototype Evaluation: Real OOD Rejection & 17-Class Architecture Showdown
+
+- **Real OOD Unknown-Sign Rejection (`lstm/v0.5.0`, 9 `Greetings` vs `373` unseen `INCLUDE Pronouns` windows):**
+  - `ID mean max-prob = 0.9112` vs `OOD mean max-prob = 0.7331` → **`AUROC = 0.8594`**.
+  - Threshold sweep: `thr=0.45` rejected only `14.7%` OOD; **`thr=0.90`** kept `86.8%` ID and rejected **`67.3%`** unseen signs.
+- **17-Class Combined (`358` real videos: `9` Greetings + `8` Pronouns, `clip_level_unverified_signers`, `N=107` test windows):**
+
+| Architecture (`v0.6.0-17c`) | Train Acc | Val Acc | Test Acc | Macro F1 | Train–Test Gap | Conf (Ok / Err) | CPU Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Bi-GRU** *(best 17-class)* | `100.00%` | `93.65%` | **`91.59%`** | **`0.9052`** | **`8.41%`** | `0.9247 / 0.7899` | `5.06 ms` |
+| **Bi-LSTM** | `99.83%` | `92.86%` | **`89.72%`** | **`0.8751`** | `10.11%` | `0.9090 / 0.8545` | `4.24 ms` |
+| **Transformer** | `92.17%` | `84.92%` | **`80.37%`** | **`0.7764`** | `11.80%` | `0.8672 / 0.6565` | **`0.91 ms`** |
+
+*(Transformer achieves the fastest inference and widest error-confidence gap `0.2107`, while RNN inductive bias strongly dominates with ~21 clips/class.)*
+
 ### Key Measured Engineering Findings
 1. **Cross-camera aspect-ratio bug found & fixed (`ADR-019`):** `INCLUDE` (`16:9`) vs laptop webcam (`4:3`) squashed normalized Y coordinates by ~25% (`nose y`: `-0.926` vs `-0.701`). Fixed via isotropic scaling (`x, z *= W/H`) → `-0.521` vs `-0.526`.
 2. **Train/live face mismatch found & fixed:** `INCLUDE Greetings` had `Face = 0.0%` while close-up webcam had `Face = 100.0%`. Fixed via `mask_face=True` parity stored in `model_metadata.json`.

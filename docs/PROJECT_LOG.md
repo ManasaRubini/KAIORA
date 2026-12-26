@@ -155,6 +155,15 @@ This file tracks completed components, pending tasks, architectural decisions, a
 - **Phase 6 — Task 6.3 (Complete — All 6 Phases Delivered):**
   - Created `docs/EVALUATION_REPORT.md` documenting verified architecture, `105` automated tests (`80` backend + `25` ML), real measured results across all 6 trained `INCLUDE Greetings` checkpoints (`lstm/v0.5.0` best: `94.34%` test acc, `5.02%` gap, `0.3258` conf gap, `1.32 ms` CPU latency), `0.539 ms` in-process Socket.IO latency, live MySQL/Git privacy audits, and honest post-prototype limitations.
 
+- **Post-Prototype Option 1 — Model Expansion, Real OOD Benchmark & 3-Way Architecture Showdown (Verified):**
+  - Downloaded & extracted `INCLUDE Pronouns` (`8` classes, `168` videos, `0` errors, isotropic coordinates) into `data/include_pronouns_manifest.json`.
+  - **Real OOD Unknown-Sign Rejection (`lstm/v0.5.0`, 9 Greetings vs `373` unseen Pronouns windows):** `ID mean=0.9112`, `OOD mean=0.7331`, **`AUROC=0.8594`**. At `thr=0.90`: keeps `86.8%` ID, rejects **`67.3%`** unseen signs (vs `14.7%` at `thr=0.45`).
+  - **17-Class Combined (`358` videos: `9` Greetings + `8` Pronouns, stratified clip-level `256/51/51` clips):**
+    - **Bi-GRU `v0.6.0-17c` (winner):** Test Acc **`91.59%`**, Macro F1 **`0.9052`**, Val `93.65%`, Gap **`8.41%`**, Conf `0.9247 / 0.7899`, Latency `5.06 ms`.
+    - **Bi-LSTM `v0.6.0-17c`:** Test Acc **`89.72%`**, Macro F1 **`0.8751`**, Val `92.86%`, Gap `10.11%`, Conf `0.9090 / 0.8545`, Latency `4.24 ms`.
+    - **Transformer `v0.6.0-17c`:** Test Acc **`80.37%`**, Macro F1 **`0.7764`**, Val `84.92%`, Gap `11.80%`, Conf `0.8672 / 0.6565`, Latency **`0.91 ms`** (fastest CPU inference; needs more data than ~21 clips/class).
+  - All 9 trained models remain honestly marked `validated: false` and `clip_level_unverified_signers`.
+
 ---
 
 ## Pending Tasks
