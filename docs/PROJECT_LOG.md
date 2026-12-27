@@ -164,6 +164,26 @@ This file tracks completed components, pending tasks, architectural decisions, a
     - **Transformer `v0.6.0-17c`:** Test Acc **`80.37%`**, Macro F1 **`0.7764`**, Val `84.92%`, Gap `11.80%`, Conf `0.8672 / 0.6565`, Latency **`0.91 ms`** (fastest CPU inference; needs more data than ~21 clips/class).
   - All 9 trained models remain honestly marked `validated: false` and `clip_level_unverified_signers`.
 
+- **Continuous Sentence-Level Training (`ISL-CSLTR`, `687` real sequences, `isl-csltr-holistic-258` isolated schema, `clip_level_unverified_signers`):**
+  - Downloaded `687/687` `.npy` files (`142.57 MB`, `0` NaN/Inf, `100%` shape `(T, 258)`, median `95` frames). Created `ml_pipeline/src/training/train_sentence.py` strictly isolated from `217`-dim webcam models.
+  - **Discovery:** Raw `ISL-CSLTR` features were **not shoulder-normalized** (shoulder width varied `0.20`–`0.40`, `2×`). Adding per-frame shoulder normalization + cosine LR produced a **`7.5×` Top-1 jump** on 98 sentences!
+  - **All 98 Sentences (`485` train / `98` val / `98` test; random Top-1=`1.02%`, Top-5=`5.10%`):**
+    - Raw `gru/v0.1.0-csltr`: Top-1 `2.04%`, Top-5 `6.12%`, F1 `0.0020`, `7.31 ms`.
+    - Raw `lstm/v0.1.0-csltr`: Top-1 `2.04%`, Top-5 `8.16%`, F1 `0.0061`, `1.82 ms`.
+    - Raw `transformer/v0.1.0-csltr`: Top-1 `2.04%`, Top-5 `16.33%`, F1 `0.0153`, `0.77 ms`.
+    - **Normalized `transformer/v0.2.0-csltr98`:** Top-1 **`15.31%`** (`15×` chance), **Top-5 `39.80%`**, F1 **`0.1122`**, val_loss `3.7839`, **`0.77 ms`**.
+  - **Normalized Top-15 Sentences (`83` train / `15` val / `15` test; random Top-1=`6.67%`, Top-5=`33.3%`):**
+    - **Transformer `v0.2.0-csltr15` (winner):** Top-1 **`33.33%`**, **Top-5 `80.00%`**, F1 **`0.2333`**, **`0.75 ms`**.
+    - Bi-LSTM `v0.2.0-csltr15`: Top-1 `20.00%`, Top-5 `73.33%`, F1 `0.1444`, `1.66 ms`.
+    - Bi-GRU `v0.2.0-csltr15`: Top-1 `6.67%`, Top-5 `26.67%` (early-stopped ep 1), `7.79 ms`.
+  - **Key Research Finding:** RNNs dominated short isolated words (`INCLUDE`, 30 frames: Bi-GRU `91.59%`), while self-attention **Transformer dominated longer continuous sentences** (`ISL-CSLTR`, 64 frames: `33.33%` Top-1 / `80.00%` Top-5, `0.75 ms`). Higher continuous Top-1 requires gloss-level CTC/seq2seq training on larger corpora (`iSign`/`ISLTranslate`). All sentence checkpoints remain `validated: false`.
+
+  - **Word-Level CTC Experiment (`ml_pipeline/src/training/train_ctc.py`, `98` sentences -> `177` proxy English word tokens, `485/98/98` clips):**
+    - `lstm/v0.1.0-ctc`: `val_loss=3.9910`, `WER=85.41%` (collapsed to `"I YOU"` prior).
+    - `transformer/v0.1.0-ctc`: `val_loss=3.7901`, `WER=100.0%` (collapsed to `<empty>` blank prior).
+    - `lstm/v0.2.0-ctc` (`h=192, drop=0.15, wd=1e-4, patience=35`): `val_loss=4.0038`, `WER=86.59%` (still collapsed to `"I YOU"`).
+    - **Honest Conclusion:** From-scratch CTC with `485` clips, `177` words (~2.7 clips/word), and **non-ISL English word order proxy targets** lacks sufficient monotonic alignment signal. True continuous CSLR requires either larger corpora with genuine gloss alignments (`iSign` / `ISLTranslate`) or timestamp-segmented isolated recognition feeding our context-aware interpreter.
+
 ---
 
 ## Pending Tasks

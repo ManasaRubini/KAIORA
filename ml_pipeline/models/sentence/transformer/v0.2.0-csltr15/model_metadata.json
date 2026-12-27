@@ -1,0 +1,107 @@
+{
+  "model_id": "kaiora-isl-csltr-transformer",
+  "model_version": "0.2.0-csltr15",
+  "architecture": "transformer",
+  "created_at_utc": "2026-12-27T12:38:55.079429+00:00",
+  "input_spec": {
+    "schema_version": "isl-csltr-holistic-258",
+    "input_dim": 258,
+    "window_size": 64
+  },
+  "vocabulary": {
+    "num_classes": 15,
+    "label_map": {
+      "ARE_YOU_FREE_TODAY": 0,
+      "ARE_YOU_HIDING_SOMETHING": 1,
+      "BRING_WATER_FOR_ME": 2,
+      "CAN_I_HELP_YOU": 3,
+      "CAN_YOU_REPEAT_THAT_PLEASE": 4,
+      "COMB_YOUR_HAIR": 5,
+      "CONGRATULATIONS": 6,
+      "COULD_YOU_PLEASE_TALK_SLOWER": 7,
+      "DO_ME_A_FAVOUR": 8,
+      "GO_AND_SLEEP": 9,
+      "I_ENJOYED_A_LOT": 10,
+      "I_LIKE_YOU_I_LOVE_YOU": 11,
+      "SERVE_THE_FOOD": 12,
+      "SPEAK_SOFTLY": 13,
+      "YOU_ARE_BAD": 14
+    }
+  },
+  "training_config": {
+    "arch": "transformer",
+    "version": "0.2.0-csltr15",
+    "seq_len": 64,
+    "hidden_dim": 96,
+    "num_layers": 2,
+    "dropout": 0.3,
+    "epochs": 120,
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.005,
+    "label_smoothing": 0.08,
+    "patience": 25,
+    "seed": 42,
+    "max_classes": 15,
+    "no_normalize": false
+  },
+  "dataset_ref": "axijit/isl_csltr_extracted_features (ISL-CSLTR, CC BY 4.0)",
+  "metrics": {
+    "evaluation_mode": "clip_level_unverified_signers",
+    "dataset_summary": {
+      "num_classes": 15,
+      "train_clips": 83,
+      "val_clips": 15,
+      "test_clips": 15,
+      "skipped_long_gt_max": 1,
+      "skipped_bad": 0,
+      "seq_len": 64
+    },
+    "train": {
+      "num_clips": 83,
+      "top1_accuracy": 0.8313,
+      "top5_accuracy": 0.9759,
+      "precision_macro": 0.8861,
+      "recall_macro": 0.82,
+      "f1_macro": 0.814,
+      "mean_conf_correct": 0.4932,
+      "mean_conf_incorrect": 0.3201,
+      "inference_latency": {
+        "mean_ms": 0.922,
+        "p95_ms": 1.244,
+        "runs": 20
+      }
+    },
+    "val": {
+      "num_clips": 15,
+      "top1_accuracy": 0.2,
+      "top5_accuracy": 0.8,
+      "precision_macro": 0.15,
+      "recall_macro": 0.2,
+      "f1_macro": 0.16,
+      "mean_conf_correct": 0.5496,
+      "mean_conf_incorrect": 0.3057,
+      "inference_latency": {
+        "mean_ms": 0.757,
+        "p95_ms": 0.924,
+        "runs": 20
+      }
+    },
+    "test_clip_level": {
+      "num_clips": 15,
+      "top1_accuracy": 0.3333,
+      "top5_accuracy": 0.8,
+      "precision_macro": 0.2,
+      "recall_macro": 0.3333,
+      "f1_macro": 0.2333,
+      "mean_conf_correct": 0.4977,
+      "mean_conf_incorrect": 0.4297,
+      "inference_latency": {
+        "mean_ms": 0.745,
+        "p95_ms": 0.882,
+        "runs": 20
+      }
+    }
+  },
+  "validated": false
+}

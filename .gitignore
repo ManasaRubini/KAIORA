@@ -27,6 +27,7 @@ ml_pipeline/data/processed/*
 !ml_pipeline/data/processed/.gitkeep
 ml_pipeline/data/landmarks/*
 !ml_pipeline/data/landmarks/.gitkeep
+ml_pipeline/data/isl_csltr_258/
 ml_pipeline/models/lstm/*
 !ml_pipeline/models/lstm/.gitkeep
 ml_pipeline/models/gru/*
@@ -34,6 +35,7 @@ ml_pipeline/models/gru/*
 ml_pipeline/models/transformer/*
 !ml_pipeline/models/transformer/.gitkeep
 ml_pipeline/models/mediapipe/*.task
+ml_pipeline/models/**/*.pt
 isl_assets/videos/validated/*.mp4
 isl_assets/videos/validated/*.webm
 

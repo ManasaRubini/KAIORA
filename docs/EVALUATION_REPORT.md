@@ -65,6 +65,34 @@
 
 *(Transformer achieves the fastest inference and widest error-confidence gap `0.2107`, while RNN inductive bias strongly dominates with ~21 clips/class.)*
 
+### Continuous Sentence-Level Evaluation (`ISL-CSLTR`, `687` real sequences, `isl-csltr-holistic-258`)
+
+Isolated under `ml_pipeline/models/sentence/` (`258`-dim MediaPipe Holistic; never mixed with `217`-dim webcam models). All splits are **`clip_level_unverified_signers`**.
+
+| Experiment | Model | Shoulder Norm | Classes | Test Top-1 | Test Top-5 | Macro F1 | CPU Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `v0.1.0-csltr` | Bi-GRU | No | `98` | `2.04%` | `6.12%` | `0.0020` | `7.31 ms` |
+| `v0.1.0-csltr` | Bi-LSTM | No | `98` | `2.04%` | `8.16%` | `0.0061` | `1.82 ms` |
+| `v0.1.0-csltr` | Transformer | No | `98` | `2.04%` | `16.33%` | `0.0153` | `0.77 ms` |
+| **`v0.2.0-csltr98`** | **Transformer** | **Yes** | **`98`** | **`15.31%`** *(7.5× raw!)* | **`39.80%`** | **`0.1122`** | **`0.77 ms`** |
+| `v0.2.0-csltr15` | Bi-GRU | Yes | `15` | `6.67%` | `26.67%` | `0.0103` | `7.79 ms` |
+| `v0.2.0-csltr15` | Bi-LSTM | Yes | `15` | `20.00%` | `73.33%` | `0.1444` | `1.66 ms` |
+| **`v0.2.0-csltr15`** | **Transformer** | **Yes** | **`15`** | **`33.33%`** *(5× chance)* | **`80.00%`** | **`0.2333`** | **`0.75 ms`** |
+
+*(Architectural finding: RNNs excelled on short isolated signs (`INCLUDE` 30 frames), while self-attention **Transformer** outperformed both RNNs on longer continuous sentences (`ISL-CSLTR` 64 frames) and ran fastest at `0.75–0.77 ms`. Achieving high Top-1 on ~100 sentences requires more clips/sentence or gloss-level CTC/seq2seq training on larger corpora.)*
+
+#### Negative Result (Honest CTC Ablation — `ml_pipeline/src/training/train_ctc.py`)
+
+Testing from-scratch `nn.CTCLoss` using **English sentence words as proxy targets** (`98` sentences → `177` words, `485` train clips, ~2.7 clips/word):
+
+| Model | `best_val_loss` | Test WER | Exact Match | Observed Behavior |
+| --- | --- | --- | --- | --- |
+| `lstm/v0.1.0-ctc` | `3.9910` | `85.41%` | `0.00%` | Collapsed to `"I YOU"` prior |
+| `transformer/v0.1.0-ctc` | `3.7901` | `100.00%` | `0.00%` | Collapsed to `<empty>` blank prior |
+| `lstm/v0.2.0-ctc` *(reduced reg.)* | `4.0038` | `86.59%` | `0.00%` | Still collapsed to `"I YOU"` prior |
+
+**Scientific takeaway:** CTC alignment cannot converge reliably from scratch on `485` clips when targets use **English word order rather than true ISL gloss order** (directly confirming Kaiora's design rule that ISL must not be treated as English word-for-word). Future continuous scaling should use **true gloss-aligned corpora** (`iSign` / `ISLTranslate`) or **segment-first isolated recognition** (`Bi-GRU` `91.59%` / `Bi-LSTM` `94.34%`) followed by Kaiora's context-aware interpreter.
+
 ### Key Measured Engineering Findings
 1. **Cross-camera aspect-ratio bug found & fixed (`ADR-019`):** `INCLUDE` (`16:9`) vs laptop webcam (`4:3`) squashed normalized Y coordinates by ~25% (`nose y`: `-0.926` vs `-0.701`). Fixed via isotropic scaling (`x, z *= W/H`) → `-0.521` vs `-0.526`.
 2. **Train/live face mismatch found & fixed:** `INCLUDE Greetings` had `Face = 0.0%` while close-up webcam had `Face = 100.0%`. Fixed via `mask_face=True` parity stored in `model_metadata.json`.
